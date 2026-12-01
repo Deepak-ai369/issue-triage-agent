@@ -1,0 +1,1 @@
+{"action":"opened","issue":{"number":12,"title":"App crashes on startup with NullPointerException","body":"Happens since v2.1. Stack trace attached."},"repository":{"full_name":"acme/demo"}}
