@@ -4,6 +4,25 @@
   <artifactId>issue-triage-agent</artifactId>
   <version>1.0.0</version>
   <packaging>jar</packaging>
+  <name>issue-triage-agent</name>
+  <description>Triage new GitHub issues with an LLM or offline rules</description>
+  <url>https://github.com/Deepak-ai369/issue-triage-agent</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Deepak Adhikari</name>
+      <url>https://github.com/Deepak-ai369</url>
+    </developer>
+  </developers>
+  <scm>
+    <url>https://github.com/Deepak-ai369/issue-triage-agent</url>
+    <connection>scm:git:https://github.com/Deepak-ai369/issue-triage-agent.git</connection>
+  </scm>
   <properties>
     <maven.compiler.release>11</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

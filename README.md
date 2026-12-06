@@ -1,5 +1,7 @@
 # issue-triage-agent
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Open source maintainers spend hours reading new issues, labelling them and asking for the same missing details. This small service does the first pass: when GitHub sends an "issue opened" webhook, it labels the issue (bug, feature or question), writes a one-line summary and drafts a polite first reply.
 
 It does **not** comment or label on GitHub by itself. The result goes to a log file (`triage-log.jsonl`) and optionally to a chat webhook, so a human reviews every draft.
@@ -53,3 +55,7 @@ javac -d out $(find src -name '*.java') && java -cp out dev.deepak.triage.Tests
 - The live LLM path is written against the OpenAI chat completions format and its reply parsing is tested, but it has not been run against a real API key yet.
 - One label per issue, no duplicate detection, no GitHub API write-back (on purpose).
 - In-memory only, no queue: if the process is down, GitHub's redelivery is the retry.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
