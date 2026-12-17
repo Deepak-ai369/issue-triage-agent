@@ -36,6 +36,20 @@ public class IssueTriageAgent {
         return MessageDigest.isEqual(sb.toString().getBytes(StandardCharsets.UTF_8), header.getBytes(StandardCharsets.UTF_8));
     }
 
+    /** Why this issue should not be triaged, or null to triage it. */
+    static String skipReason(Map<?, ?> payload, Map<?, ?> issue) {
+        if (isBot(issue.get("user")) || isBot(payload.get("sender"))) return "bot author";
+        Object labels = issue.get("labels");
+        if (labels instanceof List<?> list && !list.isEmpty()) return "already labelled";
+        return null;
+    }
+
+    private static boolean isBot(Object user) {
+        if (!(user instanceof Map<?, ?> map)) return false;
+        return "Bot".equalsIgnoreCase(String.valueOf(map.get("type")))
+                || String.valueOf(map.get("login")).endsWith("[bot]");
+    }
+
     /** Handles one webhook. Returns an HTTP status code. */
     int handle(String event, String signature, byte[] body) throws Exception {
         if (secret != null && !validSignature(secret, body, signature)) return 401;
@@ -46,6 +60,18 @@ public class IssueTriageAgent {
         String title = String.valueOf(issue.get("title"));
         String text = issue.get("body") == null ? "" : String.valueOf(issue.get("body"));
         String repo = String.valueOf(((Map<?, ?>) payload.get("repository")).get("full_name"));
+        String skip = skipReason(payload, issue);
+        if (skip != null) {
+            Map<String, Object> rec = new LinkedHashMap<>();
+            rec.put("repo", repo);
+            rec.put("issue", issue.get("number"));
+            rec.put("skipped", true);
+            rec.put("reason", skip);
+            Files.write(log, (MiniJson.write(rec) + System.lineSeparator()).getBytes(StandardCharsets.UTF_8),
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            System.out.println("Skipped issue #" + issue.get("number") + " in " + repo + ": " + skip);
+            return 202;
+        }
         Triage t;
         try { t = llm.triage(title, text); }
         catch (Exception e) { System.err.println("LLM failed (" + e.getMessage() + "), using offline rules"); t = fallback.triage(title, text); }

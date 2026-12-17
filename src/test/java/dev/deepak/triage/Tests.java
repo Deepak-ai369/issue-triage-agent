@@ -39,10 +39,14 @@ public class Tests {
         check(agent.handle("issues", "sha256=bad", body) == 401, "bad signature gets 401");
         check(agent.handle("issues", sign("s3cret", body), body) == 200, "valid issue webhook gets 200");
         check(agent.handle("ping", sign("s3cret", body), body) == 202, "non-issue event ignored");
+        String bot = "{\"action\":\"opened\",\"issue\":{\"number\":8,\"title\":\"Bump deps\",\"body\":\"x\",\"labels\":[],\"user\":{\"login\":\"dependabot[bot]\",\"type\":\"Bot\"}},\"repository\":{\"full_name\":\"acme/app\"},\"sender\":{\"login\":\"dependabot[bot]\",\"type\":\"Bot\"}}";
+        check(agent.handle("issues", sign("s3cret", bot.getBytes(StandardCharsets.UTF_8)), bot.getBytes(StandardCharsets.UTF_8)) == 202, "bot issue skipped");
+        String labelled = "{\"action\":\"opened\",\"issue\":{\"number\":9,\"title\":\"Crash\",\"body\":\"x\",\"labels\":[{\"name\":\"bug\"}],\"user\":{\"login\":\"alice\",\"type\":\"User\"}},\"repository\":{\"full_name\":\"acme/app\"}}";
+        check(agent.handle("issues", sign("s3cret", labelled.getBytes(StandardCharsets.UTF_8)), labelled.getBytes(StandardCharsets.UTF_8)) == 202, "labelled issue skipped");
         String line = new String(Files.readAllBytes(log), StandardCharsets.UTF_8);
         check(line.contains("\"label\":\"bug\"") && line.contains("acme/app") && line.contains("draftReply"), "log has label, repo and draft reply");
-        check(line.split("\n").length == 1, "only the valid event was logged");
-        Files.deleteIfExists(log);
+        check(line.split("\n").length == 3, "valid event and skips logged");
+        check(line.contains("bot author") && line.contains("already labelled"), "skip reasons logged"); Files.deleteIfExists(log);
         if (failed > 0) { System.out.println(failed + " failed"); System.exit(1); }
         System.out.println("All tests passed");
     }
