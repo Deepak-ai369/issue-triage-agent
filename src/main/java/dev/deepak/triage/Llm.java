@@ -11,15 +11,21 @@ interface Llm {
 
     /** Offline fallback: keyword rules. Lets the whole pipeline run with no API key. */
     final class Mock implements Llm {
+        private static final String DOC_WORDS = "(?s).*\\b(?:typos?|docs?|documentation|readme)\\b.*";
+
         public Triage triage(String title, String body) {
-            String t = (title + " " + body).toLowerCase();
+            String titleText = title.toLowerCase(Locale.ROOT);
+            String t = (title + " " + body).toLowerCase(Locale.ROOT);
             String label = "question";
-            if (t.matches("(?s).*(error|exception|crash|fails?|broken|bug|stack trace|null pointer|500).*")) label = "bug";
+            if (titleText.matches(DOC_WORDS)) label = "documentation";
+            else if (t.matches("(?s).*(error|exception|crash|fails?|broken|bug|stack trace|null pointer|500).*")) label = "bug";
+            else if (t.matches(DOC_WORDS)) label = "documentation";
             else if (t.matches("(?s).*(add|support|feature|would be nice|request|enhancement|please allow).*")) label = "feature";
             String summary = title.length() > 120 ? title.substring(0, 117) + "..." : title;
             String reply;
             switch (label) {
                 case "bug": reply = "Thanks for the report. Could you share the version you are on, the exact steps to reproduce, and the full error output?"; break;
+                case "documentation": reply = "Thanks for flagging this. Could you share which section should change and what would make it clearer?"; break;
                 case "feature": reply = "Thanks for the suggestion. Could you describe the use case you are trying to solve? That helps us judge where it fits."; break;
                 default: reply = "Thanks for asking. Have you seen the README and docs? If your question is still open, add what you tried and we will take a look.";
             }
