@@ -24,6 +24,13 @@ public class Tests {
         check(mock.triage("Please add dark mode", "would be nice").label.equals("feature"), "mock labels request as feature");
         check(mock.triage("How do I configure the port?", "").label.equals("question"), "mock labels how-to as question");
 
+        check(mock.triage("Fix a typo in README", "").label.equals("documentation"), "mock labels README typo as documentation");
+        check(mock.triage("Add docs for exports", "").label.equals("documentation"), "docs request takes precedence over feature");
+        check(mock.triage("Small correction", "There is a typo in the tutorial.").label.equals("documentation"), "mock recognizes documentation clues in body");
+        check(mock.triage("App crashes", "The README setup was followed.").label.equals("bug"), "body mentions of README do not override a bug");
+        check(mock.triage("Add Docker support", "").label.equals("feature"), "mock does not treat Docker as docs");
+        check(mock.triage("README", "").reply.contains("which section"), "mock drafts a documentation-specific reply");
+
         String reply = "{\"choices\":[{\"message\":{\"content\":\"Sure: {\\\"label\\\":\\\"BUG\\\",\\\"summary\\\":\\\"Crash on start\\\",\\\"reply\\\":\\\"Please share logs.\\\"}\"}}]}";
         Triage t = Llm.OpenAiCompatible.parseModelReply(reply);
         check(t.label.equals("bug") && t.summary.equals("Crash on start"), "parses model reply wrapped in text");
